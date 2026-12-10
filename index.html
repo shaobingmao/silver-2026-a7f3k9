@@ -408,6 +408,12 @@ footer{border-top:1px solid var(--line);padding:40px 0 60px;color:var(--dim2);fo
   @media(max-width:560px){
     .lotGrid{grid-template-columns:1fr}
     .lot{grid-template-columns:88px 1fr}
+    /* 首屏四个数字：窄屏改 2×2，避免横向溢出 */
+    #coverStats{display:grid;grid-template-columns:1fr 1fr;gap:18px 12px;margin-top:36px}
+    #coverStats .st{padding-left:12px}
+    #coverStats .num{font-size:30px}
+    #coverStats .cap{font-size:11px;letter-spacing:.08em}
+    h1{word-break:break-word}
   }
 
   /* ===== 数据说明折叠 ===== */
