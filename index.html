@@ -495,6 +495,42 @@ footer{border-top:1px solid var(--line);padding:40px 0 60px;color:var(--dim2);fo
   box-shadow:inset 0 -3px 0 rgba(0,0,0,.30),inset 0 3px 0 rgba(255,255,255,.38),0 0 0 2px #000,2px 2px 0 #000}
 #s05 .scene .dlg .ownTag svg{width:11px;height:7px}
 </style>
+
+<style>
+/* ===== 08 生态链 · 你来当算法（猜角色） ===== */
+.eq-prog{font-size:12.5px;color:var(--dim);margin-bottom:12px}
+.eq-prog b{color:var(--gold2);font-family:Georgia,serif;font-size:15px}
+.eq-card{background:#0b0b12;border:1px solid var(--line);padding:20px 22px;border-radius:3px;
+  display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+.eq-who{flex:none}
+.eq-who .ntag b{font-size:17px;font-weight:600}
+.eq-who .ntag img,.eq-who .ntag .ph{width:44px;height:44px}
+.eq-nums{display:flex;gap:26px;flex-wrap:wrap;flex:1;min-width:240px}
+.eq-nums div{min-width:66px}
+.eq-nums b{display:block;font-family:Georgia,serif;font-size:20px;color:var(--gold2);line-height:1.25}
+.eq-nums span{font-size:11px;color:var(--dim2)}
+.eq-ask{font-size:13px;color:var(--dim);margin:20px 0 10px}
+.eq-btns{display:flex;gap:8px;flex-wrap:wrap}
+.eq-btn{font:inherit;font-size:13.5px;padding:10px 16px;border-radius:4px;cursor:pointer;
+  border:1px solid var(--line);background:#0d0d14;color:var(--ink);transition:.16s}
+.eq-btn:hover{border-color:rgba(233,182,76,.55);background:#14141c}
+.eq-btn.right{border-color:#3fa39b;background:rgba(63,163,155,.16);color:#8fe3dc}
+.eq-btn.wrong{border-color:#bd3f3a;background:rgba(189,63,58,.14);color:#e79b96}
+.eq-btn.reveal-b{border-color:var(--gold);color:var(--gold2)}
+.eq-fb{margin-top:16px;font-size:13.5px;line-height:1.8;min-height:26px}
+.eq-fb b{color:var(--gold2)}
+.eq-done{font-size:14px;color:var(--ink);line-height:1.9}
+.eq-next{margin-top:14px;font:inherit;font-size:13px;padding:9px 18px;border:1px solid var(--gold);
+  background:transparent;color:var(--gold2);border-radius:3px;cursor:pointer}
+.eq-next:hover{background:rgba(233,182,76,.12)}
+.eq-link{color:var(--gold);font-size:12.5px;text-decoration:none;border-bottom:1px dashed rgba(233,182,76,.4)}
+.eq-link:hover{color:var(--gold2)}
+@media (max-width:560px){
+  .eq-card{padding:14px 14px;gap:14px}
+  .eq-nums{gap:16px}
+  .eq-nums b{font-size:17px}
+}
+</style>
 </head>
 <body>
 <div id="progress"></div>
@@ -1425,7 +1461,16 @@ window.JOIN = {"inviter":[["$username$",109],["图图🧩",27],["防（黑化版
     $('#s08body').innerHTML = `
       <p class="lede reveal d2">把每个人的行为拆成"说多少、跟谁说、怎么接"三件事之后，这个群的角色就浮出来了。
         下面每一类都有真实名单，可以在人物库里筛出来。</p>
+
       <div class="chartBox reveal d3">
+        <div class="cap"><span>你来当算法：看数据，猜 ta 是什么角色</span><span>共 ${PS.length} 人可出题</span></div>
+        <div class="eq-prog" id="eqProg"></div>
+        <div id="eqBody"></div>
+        <div class="note" style="margin-top:16px">5 道题，随机抽人、每人只出现一次。给的全是 ta 这一年的行为数据，唯一的"提示"是昵称和头像。
+          答完会告诉你这一类角色的发言量区间。</div>
+      </div>
+
+      <div class="chartBox reveal d4">
         <div class="cap"><span>角色分布</span><span>共 ${S.senders} 人</span></div>
         <div class="board">${order.filter(r => roles[r]).map((r, i) => `
           <div class="row click" data-role="${esc(r)}"><div class="rk">${String(i + 1).padStart(2, '0')}</div>
@@ -1450,6 +1495,76 @@ window.JOIN = {"inviter":[["$username$",109],["图图🧩",27],["防（黑化版
         </div>`).join('')}
       </div>
 `;
+
+    /* ---------- 你来当算法：猜角色 ---------- */
+    const EQ = { total: 5, asked: [], i: 0, right: 0, cur: null, locked: false };
+    const rng = {};
+    order.forEach(r => {
+      const arr = PS.filter(p => p.role === r).map(p => p.n).sort((a, b) => a - b);
+      if (arr.length) rng[r] = [arr[0], arr[arr.length - 1]];
+    });
+    const eqBody = $('#eqBody');
+    function eqPick() {
+      let p = null;
+      for (let k = 0; k < 80; k++) {
+        const c = PS[Math.floor(Math.random() * PS.length)];
+        if (EQ.asked.indexOf(c.id) < 0) { p = c; break; }
+      }
+      p = p || PS[Math.floor(Math.random() * PS.length)];
+      EQ.asked.push(p.id);
+      return p;
+    }
+    function eqRender() {
+      const p = EQ.cur;
+      $('#eqProg').innerHTML = `第 <b>${EQ.i + 1}</b> / ${EQ.total} 题 · 已答对 <b>${EQ.right}</b>`;
+      eqBody.innerHTML = `
+        <div class="eq-card">
+          <div class="eq-who">${nameTag(p)}</div>
+          <div class="eq-nums">
+            <div><b>${fmt(p.n)}</b><span>全年消息</span></div>
+            <div><b>${p.days}</b><span>在场天数</span></div>
+            <div><b>${fmt(p.q_got)}</b><span>被引用</span></div>
+            <div><b>${fmt(p.q_given)}</b><span>引用别人</span></div>
+            <div><b>${p.avg_len}</b><span>平均每条字数</span></div>
+          </div>
+        </div>
+        <div class="eq-ask">ta 属于下面哪个角色？</div>
+        <div class="eq-btns" id="eqBtns">${order.filter(r => roles[r]).map(r =>
+          `<button class="eq-btn" data-role="${esc(r)}">${r}</button>`).join('')}</div>
+        <div class="eq-fb" id="eqFb"></div>
+        <div id="eqAfter"></div>`;
+      eqBody.querySelectorAll('.eq-btn').forEach(b => { b.onclick = () => eqAnswer(b.dataset.role); });
+      EQ.locked = false;
+    }
+    function eqAnswer(role) {
+      if (EQ.locked) return;
+      EQ.locked = true;
+      const p = EQ.cur, ok = p.role === role;
+      if (ok) EQ.right++;
+      eqBody.querySelectorAll('.eq-btn').forEach(b => {
+        if (b.dataset.role === role) b.classList.add(ok ? 'right' : 'wrong');
+        if (!ok && b.dataset.role === p.role) b.classList.add('reveal-b');
+      });
+      const r = rng[p.role];
+      $('#eqFb').innerHTML = (ok ? '✓ 答对了 · ' : '✗ 错了 · ') +
+        `ta 是 <b>${esc(p.role)}</b> —— ${esc(desc[p.role] || '')}` +
+        (r ? `<br><span style="color:#8e8e9c">这一类的全年发言量区间：${fmt(r[0])} – ${fmt(r[1])} 条，共 ${roles[p.role]} 人。</span>` : '');
+      const last = EQ.i + 1 >= EQ.total;
+      const after = $('#eqAfter');
+      if (last) {
+        after.innerHTML = `<div class="eq-done">这一轮结束：你答对 <b>${EQ.right} / ${EQ.total}</b>。` +
+          `全蒙（八选一）的期望大概是 ${(EQ.total / 8).toFixed(1)} / ${EQ.total}。` +
+          `<br><a class="eq-link" href="#s04">去 04 人物库看全部 ${PS.length} 人的角色 →</a></div>` +
+          `<button class="eq-next" id="eqRestart">再来一轮</button>`;
+        $('#eqRestart').onclick = () => { EQ.i = 0; EQ.right = 0; EQ.asked = []; eqNext(); };
+      } else {
+        after.innerHTML = `<button class="eq-next" id="eqNext">下一题 →</button>`;
+        $('#eqNext').onclick = () => { EQ.i++; eqNext(); };
+      }
+    }
+    function eqNext() { EQ.cur = eqPick(); eqRender(); }
+    eqNext();
+
     watchReveal($('#s08body'));
     setTimeout(() => $('#s08body').querySelectorAll('.bw i').forEach(el => el.style.width = el.dataset.w + '%'), 400);
     $('#s08body').querySelectorAll('.pair').forEach(el => {
