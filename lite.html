@@ -470,6 +470,31 @@ footer{border-top:1px solid var(--line);padding:40px 0 60px;color:var(--dim2);fo
 }
 </style>
 <noscript><style>.reveal{opacity:1!important;transform:none!important}</style></noscript>
+
+<style>
+/* ===== 群主标记：金色描边 + 群主徽章 ===== */
+.ownTag{display:inline-flex;align-items:center;gap:3px;flex:none;font-style:normal;
+  font-size:10px;line-height:1;padding:3px 6px 3px 5px;border-radius:4px;
+  font-family:var(--sans);font-weight:600;letter-spacing:.05em;white-space:nowrap;
+  color:#231703;background:linear-gradient(180deg,#f8dd9f,#e9b64c);
+  box-shadow:0 0 0 1px rgba(138,95,27,.85),0 2px 6px rgba(233,182,76,.22);
+  vertical-align:middle}
+.ownTag svg{width:10px;height:6px;flex:none}
+.ntag.own img,.ntag.own .ph{box-shadow:0 0 0 2px #e9b64c,0 0 0 4px rgba(233,182,76,.18)}
+.ntag.own b{color:var(--gold2)}
+.av.own{box-shadow:0 0 0 3px #e9b64c,0 0 0 6px rgba(233,182,76,.16);border-color:#e9b64c}
+.pc.own{border-color:rgba(233,182,76,.6);
+  background:radial-gradient(120% 120% at 50% 0%,rgba(233,182,76,.10),#0e0e15 62%)}
+.pc.own:hover{border-color:var(--gold);background:#14100a}
+.ownLegend{color:var(--gold2)}
+/* 05 名场面是像素风：徽章也按像素做（FPPix 子集里已含「群」「主」） */
+#s05 .scene .dlg .ntag.own img,#s05 .scene .dlg .ntag.own .ph{box-shadow:0 0 0 2px #e9b64c,0 0 0 4px #000}
+#s05 .scene .dlg .ntag.own b{color:#f6d590}
+#s05 .scene .dlg .ownTag{font-family:"FPPix",monospace;font-size:11px;letter-spacing:0;
+  border-radius:0;padding:3px 5px 4px;gap:4px;
+  box-shadow:inset 0 -3px 0 rgba(0,0,0,.30),inset 0 3px 0 rgba(255,255,255,.38),0 0 0 2px #000,2px 2px 0 #000}
+#s05 .scene .dlg .ownTag svg{width:11px;height:7px}
+</style>
 </head>
 <body>
 <div id="progress"></div>
@@ -542,7 +567,8 @@ footer{border-top:1px solid var(--line);padding:40px 0 60px;color:var(--dim2);fo
       <div id="pCount"></div>
       <div id="peopleGrid"></div>
       <p class="note">说明：身份按微信 ID 归并，同一账号改过昵称的会合并为一人（卡片内标注曾用名）。
-        昵称完全相同但 ID 不同的，保留为两个人，用编号区分——宁可分开，也不擅自合并。</p>
+        昵称完全相同但 ID 不同的，保留为两个人，用编号区分——宁可分开，也不擅自合并。
+        <span class="ownLegend">带金色描边和「群主」徽章的是群主 tut。</span></p>
     </div>
   </section>
 
@@ -707,6 +733,11 @@ window.JOIN = {"inviter":[["$username$",109],["图图🧩",27],["防（黑化版
   const S = D.stats, PS = D.persons, BYID = {};
   PS.forEach(p => BYID[p.id] = p);
   const AV = f => (f && IMG.avatars[f]) || '';
+  /* ---------- 群主：tut（只改展示，不动任何统计） ---------- */
+  const OWNER = PS.find(p => p.id === 'wxid_7612276123012') || PS.find(p => p.name === 'tut') || null;
+  if (OWNER) OWNER.owner = true;
+  const isOwner = p => !!(p && (p.owner || (OWNER && (p.id === OWNER.id || (p.name && p.name === OWNER.name)))));
+  const OWN_TAG = '<i class="ownTag" title="群主"><svg viewBox="0 0 24 15" aria-hidden="true"><path d="M2 13h20l-1.6-9-4.6 3.4L12 1 8.2 7.4 3.6 4z" fill="#231703"/><rect x="2" y="13" width="20" height="1.6" fill="#231703"/></svg>群主</i>';
   // 全文人数统一（避免硬编码 518）
   (function () {
     const n = PS.length;
@@ -721,8 +752,9 @@ window.JOIN = {"inviter":[["$username$",109],["图图🧩",27],["防（黑化版
   };
   function avHTML(p, cls, sz) {
     const url = AV(p.avatar);
-    if (url) return `<img class="${cls}" src="${url}" alt="${esc(p.name)}" loading="lazy">`;
-    return `<div class="${cls}">${esc(initial(p.name))}</div>`;
+    const own = isOwner(p) ? ' own' : '';
+    if (url) return `<img class="${cls}${own}" src="${url}" alt="${esc(p.name)}" loading="lazy">`;
+    return `<div class="${cls}${own}">${esc(initial(p.name))}</div>`;
   }
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -742,7 +774,8 @@ window.JOIN = {"inviter":[["$username$",109],["图图🧩",27],["防（黑化版
       ? `<img src="${url}" alt="${esc(nm)}" loading="lazy">`
       : `<span class="ph">${esc(initial(nm))}</span>`;
     const sz = size === 'lg' ? ' lg' : (size === 'sm' ? ' sm' : '');
-    return `<span class="ntag${sz}${cls ? ' ' + cls : ''}">${img}<b>${esc(nm)}</b></span>`;
+    const own = isOwner(p);
+    return `<span class="ntag${sz}${cls ? ' ' + cls : ''}${own ? ' own' : ''}">${img}<b>${esc(nm)}</b>${own ? OWN_TAG : ''}</span>`;
   }
 
   /* ---------- 8 轴雷达 ---------- */
@@ -1030,9 +1063,9 @@ window.JOIN = {"inviter":[["$username$",109],["图图🧩",27],["防（黑化版
     const list = PS.filter(match);
     $('#pCount').textContent = `显示 ${list.length} / ${PS.length} 人`;
     $('#peopleGrid').innerHTML = list.map(p => `
-      <div class="pc" data-id="${p.id}">
+      <div class="pc${isOwner(p) ? ' own' : ''}" data-id="${p.id}">
         <div class="top">${avHTML(p, 'av')}
-          <div style="min-width:0"><div class="nm">${esc(p.name)}</div>
+          <div style="min-width:0"><div class="nm">${esc(p.name)}${isOwner(p) ? ' ' + OWN_TAG : ''}</div>
           <div class="nt">${esc(p.title)}</div></div>
         </div>
         <div class="mt">${fmt(p.n)} 条 · ${p.days} 天</div>
@@ -1086,7 +1119,7 @@ window.JOIN = {"inviter":[["$username$",109],["图图🧩",27],["防（黑化版
     const typSum = typ.reduce((a, x) => a + x[1], 0);
     $('#modalContent').innerHTML = `
       <div class="mHead">${avHTML(p, 'av')}
-        <div><h3>${esc(p.name)}</h3>
+        <div><h3>${esc(p.name)}${isOwner(p) ? ' ' + OWN_TAG : ''}</h3>
           <div class="tg">${esc(p.title)} · ${esc(p.role)}</div>
           ${(p.aliases || []).length ? `<div style="font-size:11.5px;color:#5d5d6b;margin-top:4px">曾用名：${esc(p.aliases.slice(0, 4).join(' / '))}</div>` : ''}
         </div>
