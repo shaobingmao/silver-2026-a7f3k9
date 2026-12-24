@@ -147,6 +147,13 @@ footer{padding:26px 0 50px;text-align:center;font-size:11.5px;color:#56545f}
 #pc .grid b{display:block;font-size:18px;color:var(--gold2)}
 #pc .grid span{font-size:10.5px;color:var(--dim2)}
 .x{float:right;background:none;border:0;color:#8a8697;font-size:22px;cursor:pointer;line-height:1}
+/* 人物艺术海报 lightbox */
+#lp{position:fixed;inset:0;z-index:130;display:none;background:rgba(2,2,5,.96);overflow:auto}
+#lp.on{display:block}
+#lp .lbox{max-width:760px;margin:26px auto 60px;padding:0 16px;text-align:center}
+#lp img{width:100%;max-height:78vh;object-fit:contain;border-radius:12px;border:1px solid #3a3018;box-shadow:0 30px 80px rgba(0,0,0,.7)}
+#lp .lbtn{margin-top:16px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#lp .cap{margin-top:12px;font-size:12px;color:#8e8a7c;letter-spacing:.08em}
 </style>
 </head>
 <body>
@@ -229,6 +236,7 @@ footer{padding:26px 0 50px;text-align:center;font-size:11.5px;color:#56545f}
 <footer>《群聊奥斯卡》· 💎线上银幕之家💎 2026 年度非正式颁奖典礼 · 数据来自群聊原始记录，未做任何虚构</footer>
 
 <div id="rv"><div class="box" id="rvBox"></div></div>
+<div id="lp"><div class="lbox" id="lpBox"></div></div>
 <div id="pc"><div class="pbox" id="pcBox"></div></div>
 
 <script>
@@ -298,6 +306,7 @@ function openReveal(id) {
           <div class="act">
             <button class="btn" id="btnPerson">查看 ta 的年度档案</button>
             <button class="btn" id="btnPoster">保存获奖海报 PNG</button>
+            <button class="btn" id="btnArt">人物艺术海报</button>
             <button class="linkbtn" id="btnClose">关闭</button>
           </div>
         </div>
@@ -311,9 +320,34 @@ function openReveal(id) {
   $('#btnClose').onclick = closeReveal;
   if (w) $('#btnPerson').onclick = () => { closeReveal(); openPerson(w.i); };
   $('#btnPoster').onclick = () => posterFor(a, w);
+  $('#btnArt').onclick = () => openArt(a);
 }
 function closeReveal() { $('#rv').classList.remove('on'); }
 
+function openArt(a) {
+  const src = 'img/pt_' + a.id + '.webp';
+  const mm = DATA.members.find(m => m.w === a.winner.w) || {};
+  $('#lpBox').innerHTML =
+    '<img src="' + src + '" alt="">' +
+    '<div class="cap">' + esc(a.title) + ' · ' + esc(a.winner.name) + ' · 年度编号 No.' + String(mm.i || 0).padStart(3, '0') + '</div>' +
+    '<div class="lbtn"><button class="btn" id="lpSave">保存 PNG</button><button class="btn" id="lpClose">关闭</button></div>';
+  $('#lp').classList.add('on');
+  $('#lpClose').onclick = () => $('#lp').classList.remove('on');
+  $('#lpSave').onclick = () => {
+    const im = new Image();
+    im.onload = () => {
+      const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
+      c.getContext('2d').drawImage(im, 0, 0);
+      c.toBlob(b => {
+        const u = URL.createObjectURL(b);
+        const d = document.createElement('a'); d.href = u;
+        d.download = 'oscars_poster_' + a.id + '_' + a.winner.name + '.png'; d.click();
+        setTimeout(() => URL.revokeObjectURL(u), 3000);
+      }, 'image/png');
+    };
+    im.src = src;
+  };
+}
 function posterFor(a, w) {
   const c = document.createElement('canvas'); c.width = 1080; c.height = 1440;
   const g = c.getContext('2d');
@@ -393,7 +427,8 @@ function openPerson(i) {
       <div style="font-size:11px;letter-spacing:.2em;color:var(--gold)">获奖</div>
       <div style="font-family:var(--serif);font-size:20px;margin:4px 0">${esc(aw.title)}</div>
       <div style="font-size:13px;color:#c9c3b6">${esc(aw.winner.metric)}</div>
-      <div style="font-size:13px;color:#9a9484;margin-top:6px">${esc(aw.speech)}</div></div>` :
+      <div style="font-size:13px;color:#9a9484;margin-top:6px">${esc(aw.speech)}</div>
+      <div style="margin-top:12px"><button class="btn" onclick="document.getElementById('pc').classList.remove('on');openArt(awardById('${aw.id}'))">看 ta 的人物艺术海报</button></div></div>` :
       `<div style="margin-top:14px;font-size:12.5px;color:#7d7685">没有拿到正式奖项——但年度档案里，每一条记录都在。</div>`}`;
   $('#pc').classList.add('on');
 }
@@ -432,6 +467,7 @@ function renderEvidence() {
     $('#candSearch').value = m.name; renderCandidates(); openPerson(m.i);
   };
   document.getElementById('rv').onclick = e => { if (e.target.id === 'rv') closeReveal(); };
+  document.getElementById('lp').onclick = e => { if (e.target.id === 'lp') document.getElementById('lp').classList.remove('on'); };
   document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeReveal(); document.getElementById('pc').classList.remove('on'); } });
 })();
 </script>
