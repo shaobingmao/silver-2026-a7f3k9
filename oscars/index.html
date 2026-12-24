@@ -57,7 +57,7 @@ h2.big{font-family:var(--serif);font-size:clamp(28px,4.4vw,46px);line-height:1.1
 /* awards */
 #filters{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
 #filters button{font:inherit;font-size:13px;padding:6px 15px;border-radius:20px;border:1px solid var(--line);background:#0f1018;color:var(--dim);cursor:pointer}
-#filters button.on{background:var(--gold);color:#1a1206;border-color:transparent;font-weight:700}
+#filters button.on{color:#fff8e6;font-weight:700}
 #hallTools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
 .btn{font:inherit;font-size:13px;padding:8px 16px;border-radius:8px;border:1px solid #3a3220;background:#14110a;color:var(--gold2);cursor:pointer}
 .btn:hover{border-color:var(--gold)}
@@ -132,7 +132,12 @@ h2.big{font-family:var(--serif);font-size:clamp(28px,4.4vw,46px);line-height:1.1
 @media(max-width:560px){.evrow{grid-template-columns:1fr;gap:4px}}
 
 /* finale */
-#finale{padding:80px 0 60px;text-align:center;border-top:1px solid #171826;margin-top:50px}
+#finale{position:relative;overflow:hidden}
+#finale .finbg{position:absolute;inset:0;background:center 40%/cover no-repeat;opacity:.55}
+#finale .finveil{position:absolute;inset:0;background:radial-gradient(60% 70% at 50% 45%,rgba(6,6,10,.45),rgba(6,6,10,.9))}
+#finale .wrap{position:relative;z-index:1}
+
+#finale{padding:120px 0 96px;text-align:center;border-top:1px solid #171826;margin-top:50px}
 #finale .l{font-family:var(--serif);font-size:clamp(18px,2.6vw,26px);line-height:2;color:#ded6c2}
 #finale .sm{font-size:11px;letter-spacing:.3em;color:var(--gold);margin-top:26px}
 footer{padding:26px 0 50px;text-align:center;font-size:11.5px;color:#56545f}
@@ -153,6 +158,41 @@ footer{padding:26px 0 50px;text-align:center;font-size:11.5px;color:#56545f}
 #lp .lbox{max-width:760px;margin:26px auto 60px;padding:0 16px;text-align:center}
 #lp img{width:100%;max-height:78vh;object-fit:contain;border-radius:12px;border:1px solid #3a3018;box-shadow:0 30px 80px rgba(0,0,0,.7)}
 #lp .lbtn{margin-top:16px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+/* 分类图卡 */
+#filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:6px 0 16px}
+#filters button{position:relative;height:78px;border-radius:10px;border:1px solid #241f12;overflow:hidden;
+  background:#0b0b12 center/cover no-repeat;cursor:pointer;padding:0;font:inherit;color:#efe9dc;text-align:left}
+#filters button .fov{position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,6,10,.86),rgba(6,6,10,.3))}
+#filters button .fn{position:absolute;left:12px;bottom:10px;font-family:var(--serif);font-size:17px;z-index:1}
+#filters button .fc{position:absolute;right:10px;top:9px;font-size:10.5px;letter-spacing:.14em;color:var(--gold);z-index:1}
+#filters button.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 10px 26px rgba(0,0,0,.5)}
+#filters button.on .fov{background:linear-gradient(90deg,rgba(40,30,8,.62),rgba(10,8,2,.18))}
+
+/* 名场面 */
+#scenes{position:relative}
+#scenes .scbg{position:absolute;inset:0;background:center/cover no-repeat;opacity:.34;filter:saturate(.85)}
+#scenes .scbgv{position:absolute;inset:0;background:linear-gradient(180deg,#06070c 0%,rgba(6,7,12,.45) 26%,rgba(6,7,12,.55) 70%,#06070c 100%)}
+#scenes .wrap{position:relative;z-index:1}
+#scGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;margin-top:6px}
+.sccard{position:relative;border:1px solid #241f12;border-radius:12px;overflow:hidden;background:#0b0b12;cursor:pointer;transition:.18s}
+.sccard:hover{transform:translateY(-3px);border-color:#6b5626;box-shadow:0 18px 40px rgba(0,0,0,.55)}
+.sccard .ci{aspect-ratio:16/9;width:100%;object-fit:cover;filter:brightness(.8) saturate(.92)}
+.sccard .cb{padding:11px 13px 13px}
+.sccard .cd{font-size:10.5px;letter-spacing:.16em;color:var(--gold)}
+.sccard .ct{font-family:var(--serif);font-size:17px;margin-top:5px;line-height:1.35;min-height:46px}
+.sccard .cm{font-size:12px;color:#8f8a7c;margin-top:7px;line-height:1.65;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#scModal{position:fixed;inset:0;z-index:120;display:none;background:rgba(3,3,6,.93);overflow:auto}
+#scModal.on{display:block}
+#scModal .mbox{max-width:700px;margin:44px auto;padding:0 16px 60px}
+#scModal img{width:100%;border-radius:12px;border:1px solid #3a3018}
+#scModal h3{font-family:var(--serif);font-size:26px;margin:16px 0 6px}
+#scModal .mt{font-size:11.5px;letter-spacing:.16em;color:var(--gold)}
+#scModal .mc{font-size:13.5px;color:#b8b2a2;line-height:1.9;margin:12px 0 18px}
+.ln{display:grid;grid-template-columns:130px 52px 1fr;gap:10px;padding:7px 0;border-bottom:1px solid #171826;font-size:13.5px}
+.ln b{color:var(--gold2);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ln i{font-style:normal;color:#6f6c7d;font-size:11.5px}
+.ln span{color:#ded6c2;line-height:1.65;word-break:break-word}
+@media(max-width:560px){.ln{grid-template-columns:1fr;gap:2px}}
 </style>
 </head>
 <body>
@@ -160,7 +200,7 @@ footer{padding:26px 0 50px;text-align:center;font-size:11.5px;color:#56545f}
 <div id="nav"><div class="in">
   <b>THE GROUP CHAT OSCARS 2026</b><span class="sp"></span>
   <a class="l" href="#hero">开场</a><a class="l" href="#hall">奖项</a>
-  <a class="l" href="#candidates">候选人</a><a class="l" href="#evidence">依据</a>
+  <a class="l" href="#scenes">名场面</a><a class="l" href="#candidates">候选人</a><a class="l" href="#evidence">依据</a>
   <a class="l" href="#finale">终场</a>
 </div></div>
 
@@ -195,6 +235,18 @@ footer{padding:26px 0 50px;text-align:center;font-size:11.5px;color:#56545f}
   </div>
 </section>
 
+
+<section class="sec" id="scenes">
+  <div class="scbg" style="background-image:url(img/hero_bg2.webp)"></div>
+  <div class="scbgv"></div>
+  <div class="wrap">
+    <div class="eyebrow">SCENES OF THE YEAR · 视觉重现</div>
+    <h2 class="big">年度名场面</h2>
+    <p class="lede">这一年群里最有戏的十段对话。图是按当时的场景意象画的，文字是原始聊天记录（按时间顺序）。点开任意一张看原话。</p>
+    <div id="scGrid"></div>
+  </div>
+</section>
+
 <section class="sec" id="candidates">
   <div class="wrap">
     <div class="eyebrow">THE RED CARPET · ALL CANDIDATES</div>
@@ -225,6 +277,8 @@ footer{padding:26px 0 50px;text-align:center;font-size:11.5px;color:#56545f}
 </section>
 
 <section id="finale">
+  <div class="finbg" style="background-image:url(img/end.webp)"></div>
+  <div class="finveil"></div>
   <div class="wrap">
     <div class="l">奖项有很多，主角不止一个。<br>这一年，每一条消息都曾在这里留下痕迹。<br>感谢每一位参与者。</div>
     <div class="sm">THE GROUP CHAT OSCARS 2026</div>
@@ -235,6 +289,7 @@ footer{padding:26px 0 50px;text-align:center;font-size:11.5px;color:#56545f}
 <footer>《群聊奥斯卡》· 💎线上银幕之家💎 2026 年度非正式颁奖典礼 · 数据来自群聊原始记录，未做任何虚构</footer>
 
 <div id="rv"><div class="box" id="rvBox"></div></div>
+<div id="scModal"><div class="mbox" id="scBox"></div></div>
 <div id="lp"><div class="lbox" id="lpBox"></div></div>
 <div id="pc"><div class="pbox" id="pcBox"></div></div>
 
@@ -260,9 +315,16 @@ function renderHero() {
     <div><b>${DATA.awards.length}</b><span>座奖杯</span></div>`;
 }
 
+const CATKEY = { '活跃': 'active', '时间': 'time', '内容': 'content', '文化': 'culture', '发现': 'discovery', '纪念': 'memory' };
 function renderFilters() {
   const cats = ['全部', ...new Set(DATA.awards.map(a => a.cat))];
-  $('#filters').innerHTML = cats.map(c => `<button data-c="${c}"${c === curFilter ? ' class="on"' : ''}>${c}</button>`).join('');
+  $('#filters').innerHTML = cats.map(c => {
+    const n = c === '全部' ? DATA.awards.length : DATA.awards.filter(a => a.cat === c).length;
+    const bg = c === '全部' ? 'img/hero_main.webp' : ('img/cat_' + CATKEY[c] + '.webp');
+    const pos = c === '全部' ? '50% 22%' : 'center';
+    return `<button data-c="${c}" class="${c === curFilter ? 'on' : ''}" style="background-image:url(${bg})">
+      <span class="fov"></span><span class="fc">${n} 座</span><span class="fn">${c}</span></button>`;
+  }).join('');
   document.querySelectorAll('#filters button').forEach(b => b.onclick = () => { curFilter = b.dataset.c; renderFilters(); renderAwards(); });
 }
 
@@ -431,6 +493,35 @@ function openPerson(i) {
 }
 $('#pc').onclick = e => { if (e.target.id === 'pc') $('#pc').classList.remove('on'); };
 
+
+/* ---------- 名场面 ---------- */
+let SCN = [];
+function renderScenes() {
+  $('#scGrid').innerHTML = SCN.map((x, i) => `
+    <div class="sccard" data-i="${i}">
+      <img class="ci" src="img/${x.img}.webp" alt="" loading="lazy">
+      <div class="cb">
+        <div class="cd">${esc((x.ts || '').slice(0, 10))}</div>
+        <div class="ct">${esc(x.title)}</div>
+        <div class="cm">${esc(x.cm || '')}</div>
+      </div>
+    </div>`).join('');
+  document.querySelectorAll('.sccard').forEach(el => el.onclick = () => openScene(+el.dataset.i));
+}
+function openScene(i) {
+  const x = SCN[i]; if (!x) return;
+  $('#scBox').innerHTML =
+    '<button class="x" onclick="document.getElementById(\'scModal\').classList.remove(\'on\')">×</button>' +
+    '<img src="img/' + x.img + '.webp" alt="">' +
+    '<div class="mt">' + esc(x.ts) + ' · 当时在场 ' + (x.people || 0) + ' 人 · ' + (x.n || 0) + ' 条</div>' +
+    '<h3>' + esc(x.title) + '</h3>' +
+    '<div class="mc">' + esc(x.cm || '') + '</div>' +
+    '<div>' + (x.lines || []).map(l => '<div class="ln"><b>' + esc(l.w) + '</b><i>' + esc(l.t || '') + '</i><span>' + esc(l.x) + '</span></div>').join('') + '</div>';
+  $('#scModal').classList.add('on');
+  $('#scModal').scrollTop = 0;
+}
+$('#scModal').onclick = e => { if (e.target.id === 'scModal') $('#scModal').classList.remove('on'); };
+
 /* ---------- 依据 ---------- */
 function renderEvidence() {
   $('#evList').innerHTML = DATA.awards.map(a => `
@@ -440,12 +531,13 @@ function renderEvidence() {
 
 /* ---------- 启动 ---------- */
 (async function () {
-  const [d, av] = await Promise.all([
+  const [d, av, scn] = await Promise.all([
     fetch('data.json').then(r => r.json()),
-    fetch('avatars.json').then(r => r.json()).catch(() => ({}))
+    fetch('avatars.json').then(r => r.json()).catch(() => ({})),
+    fetch('scenes.json').then(r => r.json()).catch(() => [])
   ]);
-  DATA = d; AVS = av;
-  renderHero(); renderFilters(); renderAwards(); renderEvidence();
+  DATA = d; AVS = av; SCN = scn;
+  renderHero(); renderFilters(); renderAwards(); renderEvidence(); renderScenes();
   $('#candTotal').textContent = DATA.members.length;
   renderCandidates();
   $('#candSearch').oninput = renderCandidates;
