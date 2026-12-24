@@ -326,10 +326,8 @@ function closeReveal() { $('#rv').classList.remove('on'); }
 
 function openArt(a) {
   const src = 'img/pt_' + a.id + '.webp';
-  const mm = DATA.members.find(m => m.w === a.winner.w) || {};
   $('#lpBox').innerHTML =
     '<img src="' + src + '" alt="">' +
-    '<div class="cap">' + esc(a.title) + ' · ' + esc(a.winner.name) + ' · 年度编号 No.' + String(mm.i || 0).padStart(3, '0') + '</div>' +
     '<div class="lbtn"><button class="btn" id="lpSave">保存 PNG</button><button class="btn" id="lpClose">关闭</button></div>';
   $('#lp').classList.add('on');
   $('#lpClose').onclick = () => $('#lp').classList.remove('on');
